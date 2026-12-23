@@ -171,7 +171,7 @@ class KitteraViewModel(sazumi_application: Application) : AndroidViewModel(sazum
                 }
                 saveHistory(sazumi_media, HistoryStatus.Ready, sazumi_ticket.sazumi_expires_at)
                 clearConverted()
-                delay(900)
+                delay(1400)
                 show(Screen.Ready)
             } catch (sazumi_error: CancellationException) {
                 throw sazumi_error

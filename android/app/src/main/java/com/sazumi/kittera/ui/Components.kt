@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,13 +44,17 @@ import androidx.compose.ui.unit.dp
 import com.sazumi.kittera.R
 import java.util.Locale
 
-val sazumi_bar_space = 96.dp
+val LocalRail = staticCompositionLocalOf { false }
+
+@Composable
+fun barSpace(): Dp = if (LocalRail.current) 0.dp else 96.dp
 
 @Composable
 fun AdaptivePane(
     sazumi_top: @Composable () -> Unit,
     sazumi_hero: @Composable (Modifier) -> Unit,
-    sazumi_fraction: Float? = 0.42f,
+    sazumi_fraction: Float? = 0.5f,
+    sazumi_reserve: Dp? = null,
     sazumi_bottom: Dp = 0.dp,
     sazumi_body: @Composable ColumnScope.() -> Unit
 ) {
@@ -85,7 +90,11 @@ fun AdaptivePane(
                 }
             }
         } else {
-            val sazumi_height = (maxHeight * (sazumi_fraction ?: 0f)).coerceIn(180.dp, 560.dp)
+            val sazumi_height = if (sazumi_reserve != null) {
+                (maxHeight - sazumi_reserve).coerceIn(196.dp, 560.dp)
+            } else {
+                (maxHeight * (sazumi_fraction ?: 0f)).coerceIn(180.dp, 560.dp)
+            }
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier

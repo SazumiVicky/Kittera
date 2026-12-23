@@ -65,7 +65,7 @@ Buat keystore sekali saja. Workflow ini hanya berjalan di repo **privat**. Jika 
 3. Salin isi `SAZUMI_KEYSTORE_BASE64.txt` ke Secret baru bernama `SAZUMI_KEYSTORE_BASE64`.
 4. Simpan `kittera.jks` dan semua password di tempat aman. Jika hilang, aplikasi yang sudah terpasang tidak bisa diperbarui.
 
-Jika Secrets belum lengkap, hasil build adalah APK debug.
+Jika Secrets belum lengkap, APK ditandatangani dengan kunci sementara yang berbeda di setiap build, jadi aplikasi lama harus dihapus sebelum memasang yang baru.
 
 ## 5. Push
 

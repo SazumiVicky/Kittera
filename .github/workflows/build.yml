@@ -76,17 +76,14 @@ jobs:
         working-directory: android
         run: |
           sazumi_version=$(sed -n 's/^sazumi_version=//p' gradle.properties | tr -d '\r')
-          sazumi_type=debug
           if [ -n "$SAZUMI_KEYSTORE_BASE64" ] && [ -n "$SAZUMI_KEYSTORE_PASSWORD" ] && [ -n "$SAZUMI_KEY_ALIAS" ] && [ -n "$SAZUMI_KEY_PASSWORD" ]; then
             export SAZUMI_KEYSTORE_FILE="$RUNNER_TEMP/kittera.jks"
             printf '%s' "$SAZUMI_KEYSTORE_BASE64" | base64 -di > "$SAZUMI_KEYSTORE_FILE"
-            sazumi_type=release
-            gradle :app:assembleRelease --no-daemon --stacktrace
           else
-            echo "::warning::Signing Secrets are not complete, building a debug APK."
-            gradle :app:assembleDebug --no-daemon --stacktrace
+            echo "::warning::Signing Secrets are not complete, signing with a temporary key."
           fi
-          cp "app/build/outputs/apk/$sazumi_type/app-$sazumi_type.apk" "$GITHUB_WORKSPACE/kittera-v$sazumi_version.apk"
+          gradle :app:assembleRelease --no-daemon --stacktrace
+          cp "app/build/outputs/apk/release/app-release.apk" "$GITHUB_WORKSPACE/kittera-v$sazumi_version.apk"
 
       - name: Remove signing key
         if: always()

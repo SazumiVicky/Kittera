@@ -57,7 +57,8 @@ fun Modifier.slidingThumb(
     sazumi_index: Int,
     sazumi_count: Int,
     sazumi_color: Color,
-    sazumi_radius: Dp
+    sazumi_radius: Dp,
+    sazumi_vertical: Boolean = false
 ): Modifier {
     val sazumi_position = animateFloatAsState(
         targetValue = sazumi_index.toFloat(),
@@ -65,6 +66,16 @@ fun Modifier.slidingThumb(
         label = "thumb"
     )
     return this.drawBehind {
+        if (sazumi_vertical) {
+            val sazumi_height = size.height / sazumi_count
+            drawRoundRect(
+                color = sazumi_color,
+                topLeft = Offset(0f, sazumi_position.value * sazumi_height),
+                size = Size(size.width, sazumi_height),
+                cornerRadius = CornerRadius(sazumi_radius.toPx())
+            )
+            return@drawBehind
+        }
         val sazumi_width = size.width / sazumi_count
         val sazumi_slot = if (layoutDirection == LayoutDirection.Rtl) {
             sazumi_count - 1 - sazumi_position.value

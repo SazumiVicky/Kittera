@@ -1,10 +1,13 @@
 package com.sazumi.kittera.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -44,11 +47,15 @@ fun auroraGlows(sazumi_area: Size): List<Brush> {
 }
 
 @Composable
-fun Aurora() {
+fun Aurora(sazumi_drift: () -> Float) {
     Box(
         Modifier
             .fillMaxSize()
-            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .graphicsLayer {
+                compositingStrategy = CompositingStrategy.Offscreen
+                scaleX = 1.24f
+                translationX = size.width * sazumi_drift()
+            }
             .drawWithCache {
                 val sazumi_glows = auroraGlows(size)
                 onDrawBehind {
@@ -60,3 +67,11 @@ fun Aurora() {
 }
 
 fun Modifier.rim(sazumi_shape: Shape): Modifier = border(1.dp, sazumi_rim, sazumi_shape)
+
+fun Modifier.pane(): Modifier {
+    val sazumi_shape = RoundedCornerShape(28.dp)
+    return this
+        .clip(sazumi_shape)
+        .background(sazumi_raised)
+        .rim(sazumi_shape)
+}

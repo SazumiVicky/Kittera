@@ -10,6 +10,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.sazumi.kittera.R
@@ -43,6 +44,7 @@ private fun display(sazumi_size: Int, sazumi_height: Int) = TextStyle(
     lineHeight = sazumi_height.sp,
     letterSpacing = (-0.02).em,
     fontWeight = FontWeight.Bold,
+    lineBreak = LineBreak.Heading,
     fontFeatureSettings = "tnum"
 )
 

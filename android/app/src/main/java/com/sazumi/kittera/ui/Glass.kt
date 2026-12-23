@@ -62,10 +62,11 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 private val sazumi_glass_radius = 34.dp
+private val sazumi_floating_shape = RoundedCornerShape(sazumi_glass_radius)
 private val sazumi_glass_shape = RoundedCornerShape(topStart = sazumi_glass_radius, topEnd = sazumi_glass_radius)
 
 @Composable
-fun Modifier.glass(): Modifier {
+fun Modifier.glass(sazumi_floating: Boolean = false): Modifier {
     var sazumi_origin by remember { mutableStateOf(Offset.Zero) }
     var sazumi_window by remember { mutableStateOf(Size.Zero) }
     return this
@@ -73,7 +74,7 @@ fun Modifier.glass(): Modifier {
             sazumi_origin = it.positionInRoot()
             sazumi_window = it.findRootCoordinates().size.toSize()
         }
-        .clip(sazumi_glass_shape)
+        .clip(if (sazumi_floating) sazumi_floating_shape else sazumi_glass_shape)
         .drawWithCache {
             val sazumi_glows = auroraGlows(sazumi_window)
             val sazumi_line_width = 1.25.dp.toPx()
@@ -85,6 +86,7 @@ fun Modifier.glass(): Modifier {
                 startY = 0f,
                 endY = sazumi_radius * 2
             )
+            val sazumi_extra = if (sazumi_floating) -sazumi_line_width else sazumi_radius
             onDrawBehind {
                 drawRect(sazumi_ink)
                 translate(-sazumi_origin.x, -sazumi_origin.y) {
@@ -94,7 +96,7 @@ fun Modifier.glass(): Modifier {
                 drawRoundRect(
                     brush = sazumi_edge,
                     topLeft = Offset(sazumi_line_width / 2, sazumi_line_width / 2),
-                    size = Size(size.width - sazumi_line_width, size.height + sazumi_radius),
+                    size = Size(size.width - sazumi_line_width, size.height + sazumi_extra),
                     cornerRadius = CornerRadius(sazumi_radius - sazumi_line_width / 2),
                     style = Stroke(sazumi_line_width)
                 )

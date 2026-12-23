@@ -2,10 +2,12 @@ package com.sazumi.kittera.ui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,9 +27,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -40,15 +47,24 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val sazumi_blocks = 24
+private val sazumi_navy = Color(0xFF1F2942)
 
 @Composable
 fun HeroScene(sazumi_modifier: Modifier) {
     val sazumi_split = remember { Animatable(0.92f) }
+    val sazumi_eyes = remember { Animatable(1f) }
     val sazumi_scope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
         delay(350)
-        sazumi_split.animateTo(0.22f, tween(1300, easing = sazumi_ease))
-        sazumi_split.animateTo(0.48f, tween(1100, easing = sazumi_ease))
+        sazumi_split.animateTo(0.2f, tween(1300, easing = sazumi_ease))
+        sazumi_split.animateTo(0.42f, tween(1100, easing = sazumi_ease))
+    }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(3200)
+            sazumi_eyes.animateTo(0.08f, tween(90))
+            sazumi_eyes.animateTo(1f, tween(160))
+        }
     }
     Box(
         sazumi_modifier
@@ -62,92 +78,166 @@ fun HeroScene(sazumi_modifier: Modifier) {
                 }
             }
             .drawWithCache {
-                val sazumi_rows = (sazumi_blocks * size.height / maxOf(size.width, 1f)).roundToInt().coerceAtLeast(1)
-                val sazumi_small = ImageBitmap(sazumi_blocks, sazumi_rows)
-                CanvasDrawScope().draw(
-                    Density(1f),
-                    LayoutDirection.Ltr,
-                    Canvas(sazumi_small),
-                    Size(sazumi_blocks.toFloat(), sazumi_rows.toFloat())
-                ) { drawDusk() }
-                val sazumi_target = IntSize(size.width.roundToInt(), size.height.roundToInt())
+                val sazumi_full = IntSize(
+                    size.width.roundToInt().coerceAtLeast(1),
+                    size.height.roundToInt().coerceAtLeast(1)
+                )
+                val sazumi_rows = (sazumi_blocks * sazumi_full.height / sazumi_full.width).coerceAtLeast(1)
+                val sazumi_small = paint(IntSize(sazumi_blocks, sazumi_rows)) {
+                    drawDusk()
+                    drawEyes(0f, 1f)
+                }
+                val sazumi_sharp = paint(sazumi_full) { drawDusk() }
                 onDrawBehind {
                     val sazumi_x = size.width * sazumi_split.value
-                    drawImage(sazumi_small, dstSize = sazumi_target, filterQuality = FilterQuality.None)
-                    clipRect(left = sazumi_x) { drawDusk() }
-                    drawLine(
-                        color = sazumi_text,
-                        start = Offset(sazumi_x, 0f),
-                        end = Offset(sazumi_x, size.height),
-                        strokeWidth = 2.dp.toPx()
-                    )
-                    drawCircle(sazumi_text, 14.dp.toPx(), Offset(sazumi_x, size.height / 2))
-                    drawCircle(sazumi_ink, 3.dp.toPx(), Offset(sazumi_x, size.height / 2))
+                    drawImage(sazumi_small, dstSize = sazumi_full, filterQuality = FilterQuality.None)
+                    clipRect(left = sazumi_x) {
+                        drawImage(sazumi_sharp)
+                        drawEyes(((sazumi_split.value - 0.64f) * 3f).coerceIn(-1f, 1f), sazumi_eyes.value)
+                    }
+                    drawHandle(sazumi_x)
                 }
             }
     ) {
         Box(
             Modifier
                 .fillMaxSize()
-                .padding(16.dp)
+                .padding(12.dp)
         ) {
-            Text(
-                "Compressed",
-                style = MaterialTheme.typography.labelMedium,
-                color = sazumi_text,
-                modifier = Modifier.align(Alignment.TopStart)
-            )
-            Text(
-                "Original",
-                style = MaterialTheme.typography.labelMedium,
-                color = sazumi_text,
-                modifier = Modifier.align(Alignment.TopEnd)
+            SceneLabel("Compressed", Modifier.align(Alignment.TopStart))
+            SceneLabel("Original", Modifier.align(Alignment.TopEnd))
+        }
+    }
+}
+
+@Composable
+private fun SceneLabel(sazumi_label: String, sazumi_modifier: Modifier) {
+    Text(
+        text = sazumi_label,
+        style = MaterialTheme.typography.labelMedium,
+        color = sazumi_text,
+        modifier = sazumi_modifier
+            .background(sazumi_ink.copy(alpha = 0.5f), CircleShape)
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+    )
+}
+
+private fun paint(sazumi_size: IntSize, sazumi_draw: DrawScope.() -> Unit): ImageBitmap {
+    val sazumi_image = ImageBitmap(sazumi_size.width, sazumi_size.height)
+    CanvasDrawScope().draw(
+        Density(1f),
+        LayoutDirection.Ltr,
+        Canvas(sazumi_image),
+        Size(sazumi_size.width.toFloat(), sazumi_size.height.toFloat()),
+        sazumi_draw
+    )
+    return sazumi_image
+}
+
+private fun DrawScope.drawHandle(sazumi_x: Float) {
+    val sazumi_middle = size.height / 2
+    val sazumi_arm = 4.dp.toPx()
+    val sazumi_gap = 4.dp.toPx()
+    drawLine(sazumi_text, Offset(sazumi_x, 0f), Offset(sazumi_x, size.height), 2.dp.toPx())
+    drawCircle(sazumi_text, 18.dp.toPx(), Offset(sazumi_x, sazumi_middle))
+    for (sazumi_side in listOf(-1f, 1f)) {
+        val sazumi_tip = Offset(sazumi_x + sazumi_side * (sazumi_gap + sazumi_arm), sazumi_middle)
+        for (sazumi_turn in listOf(-1f, 1f)) {
+            drawLine(
+                color = sazumi_ink,
+                start = sazumi_tip,
+                end = Offset(sazumi_x + sazumi_side * sazumi_gap, sazumi_middle + sazumi_turn * sazumi_arm),
+                strokeWidth = 2.dp.toPx(),
+                cap = StrokeCap.Round
             )
         }
+    }
+}
+
+private fun DrawScope.onCat(sazumi_draw: DrawScope.() -> Unit) {
+    val sazumi_unit = size.minDimension * 0.4f / 212f
+    translate(size.width * 0.66f - 256f * sazumi_unit, size.height * 0.62f - 259f * sazumi_unit) {
+        scale(sazumi_unit, sazumi_unit, Offset.Zero) { sazumi_draw() }
+    }
+}
+
+private fun DrawScope.drawEyes(sazumi_look: Float, sazumi_open: Float) = onCat {
+    val sazumi_tall = 19f * sazumi_open
+    for (sazumi_eye in listOf(214f, 298f)) {
+        drawOval(
+            color = sazumi_navy,
+            topLeft = Offset(sazumi_eye - 13f + sazumi_look * 9f, 264f - sazumi_tall),
+            size = Size(26f, sazumi_tall * 2)
+        )
     }
 }
 
 private fun DrawScope.drawDusk() {
     val sazumi_w = size.width
     val sazumi_h = size.height
-    val sazumi_side = size.minDimension
     drawRect(
         Brush.verticalGradient(
-            0f to Color(0xFF20232B),
-            0.4f to Color(0xFF45424A),
-            0.7f to Color(0xFF94705A),
-            1f to Color(0xFFD3A078)
+            0f to Color(0xFF14172E),
+            0.38f to Color(0xFF3A2F6E),
+            0.68f to Color(0xFF93457F),
+            1f to Color(0xFFF0A27C)
         )
     )
-    drawCircle(Color(0xFFF3DFC2), sazumi_side * 0.14f, Offset(sazumi_w * 0.7f, sazumi_h * 0.42f))
+    drawCircle(Color(0xFFFFE9CF), size.minDimension * 0.12f, Offset(sazumi_w * 0.27f, sazumi_h * 0.36f))
+    drawHill(0.66f, 0.54f, 0.7f, Color(0xFF4A2F68))
+    drawHill(0.84f, 0.72f, 0.86f, Color(0xFF241F44))
 
-    val sazumi_hills = Path().apply {
-        moveTo(0f, sazumi_h * 0.72f)
-        cubicTo(sazumi_w * 0.25f, sazumi_h * 0.56f, sazumi_w * 0.45f, sazumi_h * 0.8f, sazumi_w * 0.62f, sazumi_h * 0.7f)
-        cubicTo(sazumi_w * 0.78f, sazumi_h * 0.6f, sazumi_w * 0.9f, sazumi_h * 0.64f, sazumi_w, sazumi_h * 0.7f)
-        lineTo(sazumi_w, sazumi_h)
-        lineTo(0f, sazumi_h)
-        close()
+    onCat {
+        val sazumi_body = Path().apply {
+            moveTo(196f, 330f)
+            cubicTo(150f, 370f, 130f, 450f, 128f, 900f)
+            lineTo(384f, 900f)
+            cubicTo(382f, 450f, 362f, 370f, 316f, 330f)
+            close()
+        }
+        val sazumi_head = Path().apply {
+            moveTo(168f, 168f)
+            lineTo(222f, 200f)
+            quadraticTo(256f, 192f, 290f, 200f)
+            lineTo(344f, 168f)
+            lineTo(352f, 262f)
+            cubicTo(352f, 318f, 310f, 350f, 256f, 350f)
+            cubicTo(202f, 350f, 160f, 318f, 160f, 262f)
+            close()
+        }
+        val sazumi_nose = Path().apply {
+            moveTo(244f, 300f)
+            lineTo(268f, 300f)
+            lineTo(256f, 316f)
+            close()
+        }
+        val sazumi_fur = Brush.verticalGradient(
+            listOf(Color(0xFFFFE3C2), Color(0xFFFFC48F)),
+            startY = 158f,
+            endY = 360f
+        )
+        drawPath(sazumi_body, Color(0xFFE9A877))
+        drawPath(sazumi_head, sazumi_fur)
+        drawPath(sazumi_head, sazumi_fur, style = Stroke(20f, join = StrokeJoin.Round))
+        drawPath(sazumi_nose, sazumi_navy)
     }
-    drawPath(sazumi_hills, Color(0xFF33303A))
+}
 
-    val sazumi_unit = sazumi_side * 0.44f / 40f
-    val sazumi_left = sazumi_w * 0.34f - 20f * sazumi_unit
-    val sazumi_top = sazumi_h * 0.46f
-    fun x(sazumi_value: Float) = sazumi_left + sazumi_value * sazumi_unit
-    fun y(sazumi_value: Float) = sazumi_top + sazumi_value * sazumi_unit
-    val sazumi_cat = Path().apply {
-        moveTo(x(0f), y(0f))
-        lineTo(x(14f), y(9f))
-        lineTo(x(26f), y(9f))
-        lineTo(x(40f), y(0f))
-        lineTo(x(40f), y(20f))
-        cubicTo(x(40f), y(29f), x(36f), y(34f), x(32f), y(37f))
-        cubicTo(x(47f), y(44f), x(54f), y(60f), x(54f), y(140f))
-        lineTo(x(-14f), y(140f))
-        cubicTo(x(-14f), y(60f), x(-7f), y(44f), x(8f), y(37f))
-        cubicTo(x(4f), y(34f), x(0f), y(29f), x(0f), y(20f))
-        close()
-    }
-    drawPath(sazumi_cat, sazumi_ink)
+private fun DrawScope.drawHill(sazumi_start: Float, sazumi_rise: Float, sazumi_end: Float, sazumi_color: Color) {
+    val sazumi_w = size.width
+    val sazumi_h = size.height
+    drawPath(
+        Path().apply {
+            moveTo(0f, sazumi_h * sazumi_start)
+            cubicTo(
+                sazumi_w * 0.3f, sazumi_h * sazumi_rise,
+                sazumi_w * 0.6f, sazumi_h * (sazumi_end + 0.12f),
+                sazumi_w, sazumi_h * sazumi_end
+            )
+            lineTo(sazumi_w, sazumi_h)
+            lineTo(0f, sazumi_h)
+            close()
+        },
+        sazumi_color
+    )
 }
