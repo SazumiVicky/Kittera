@@ -7,12 +7,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -60,6 +62,9 @@ fun AdaptivePane(
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth > maxHeight && maxWidth >= 600.dp) {
+            val sazumi_space = Modifier
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical))
+                .padding(top = 16.dp, bottom = 16.dp + sazumi_bottom)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(32.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -67,16 +72,19 @@ fun AdaptivePane(
                     .align(Alignment.Center)
                     .widthIn(max = 1200.dp)
                     .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.safeDrawing)
-                    .padding(start = 24.dp, top = 16.dp, end = 24.dp, bottom = 16.dp + sazumi_bottom)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                    .padding(horizontal = 24.dp)
             ) {
                 sazumi_hero(
                     if (sazumi_fraction == null) {
-                        Modifier.weight(1f)
+                        Modifier
+                            .weight(1f)
+                            .then(sazumi_space)
                     } else {
                         Modifier
                             .weight(1f)
                             .fillMaxHeight()
+                            .then(sazumi_space)
                     }
                 )
                 Column(
@@ -84,6 +92,7 @@ fun AdaptivePane(
                     modifier = Modifier
                         .weight(1f)
                         .verticalScroll(rememberScrollState())
+                        .then(sazumi_space)
                 ) {
                     sazumi_top()
                     sazumi_body()

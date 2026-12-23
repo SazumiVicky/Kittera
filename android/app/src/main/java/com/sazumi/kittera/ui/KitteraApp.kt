@@ -23,6 +23,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -37,6 +38,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -54,6 +57,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -173,6 +177,13 @@ fun KitteraApp(sazumi_model: KitteraViewModel) {
             }
         }
 
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .windowInsetsTopHeight(WindowInsets.statusBars)
+                .background(sazumi_status_shade)
+        )
+
         AnimatedVisibility(
             visible = sazumi_screen.isTab(),
             modifier = Modifier.align(if (sazumi_rail) Alignment.CenterStart else Alignment.BottomCenter),
@@ -268,6 +279,12 @@ private fun GlassRail(sazumi_current: Screen, sazumi_on_select: (Screen) -> Unit
         }
     }
 }
+
+private val sazumi_status_shade = Brush.verticalGradient(
+    0f to sazumi_ink,
+    0.6f to sazumi_ink.copy(alpha = 0.86f),
+    1f to sazumi_ink.copy(alpha = 0f)
+)
 
 private val sazumi_thumb = Color.White.copy(alpha = 0.12f)
 

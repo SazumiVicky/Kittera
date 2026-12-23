@@ -100,6 +100,7 @@ private fun rememberTiny(sazumi_uri: Uri, sazumi_pixels: Int): ImageRequest {
         ImageRequest.Builder(sazumi_context)
             .data(sazumi_uri)
             .size(sazumi_pixels)
+            .memoryCacheKey("$sazumi_uri#$sazumi_pixels")
             .precision(Precision.EXACT)
             .build()
     }
