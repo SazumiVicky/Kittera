@@ -33,11 +33,11 @@ Sediakan penyimpanan sementara (ephemeral storage) minimal 1 GB.
 
 Buat volume permanen dan pasang di path `/data`, lalu jalankan ulang service. Tanpa volume, QR harus dipindai lagi setiap kali server dimulai ulang.
 
-## 3. Scan QR
+## 3. Tautkan bot
 
 1. Buka log service di Northflank.
-2. Di HP bot, buka WhatsApp, lalu **Perangkat tertaut** dan **Tautkan perangkat**.
-3. Pindai QR yang muncul di log. QR berganti secara berkala, jadi pakai yang paling baru.
+2. Di HP bot, buka WhatsApp, lalu **Perangkat tertaut**, **Tautkan perangkat**, dan **Tautkan dengan nomor telepon saja**.
+3. Ketik kode terbaru dari baris `PAIRING CODE` di log. Setelah lima kode tidak dipakai, atau jika kode ditolak, log menampilkan QR. Jalankan ulang service untuk meminta kode baru.
 4. Buka `https://ALAMAT-SERVER/health`. Nilai `whatsapp` harus `online`.
 
 ## 4. Isi Variable dan Secrets

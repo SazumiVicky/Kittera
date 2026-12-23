@@ -15,6 +15,7 @@ import { buildMessage } from './media.js'
 const sazumi_silent = pino({ level: 'silent' })
 const sazumi_max_delay = 60000
 const sazumi_stall_ms = 180000
+const sazumi_max_pairing = 5
 
 function readText(sazumi_message) {
   const sazumi_content = sazumi_message.message?.ephemeralMessage?.message ?? sazumi_message.message
@@ -31,6 +32,7 @@ export function createBot({ config: sazumi_config, store: sazumi_store, log: saz
   let sazumi_retry = 0
   let sazumi_retry_timer = null
   let sazumi_last_event = Date.now()
+  let sazumi_pairing_count = 0
 
   function isBlocked(sazumi_sender) {
     const sazumi_record = sazumi_attempts.get(sazumi_sender)
@@ -138,6 +140,24 @@ export function createBot({ config: sazumi_config, store: sazumi_store, log: saz
     scheduleReconnect(sazumi_delay)
   }
 
+  function showQr(sazumi_qr) {
+    sazumi_qrcode.generate(sazumi_qr, { small: true }, (sazumi_image) => {
+      console.log(`Scan this QR code with the bot phone:\n${sazumi_image}`)
+    })
+  }
+
+  async function showPairingCode(sazumi_current, sazumi_qr) {
+    try {
+      const sazumi_code = await sazumi_current.requestPairingCode(sazumi_config.botNumber)
+      console.log(`PAIRING CODE: ${sazumi_code.slice(0, 4)}-${sazumi_code.slice(4)}`)
+      return true
+    } catch {
+      sazumi_log.warn('Pairing code was refused, showing a QR code')
+      if (sazumi_socket === sazumi_current) showQr(sazumi_qr)
+      return false
+    }
+  }
+
   async function connect() {
     if (sazumi_stopped) return
     sazumi_last_event = Date.now()
@@ -159,6 +179,7 @@ export function createBot({ config: sazumi_config, store: sazumi_store, log: saz
           Boolean(isJidGroup(sazumi_jid) || isJidBroadcast(sazumi_jid) || isJidNewsletter(sazumi_jid))
       })
       sazumi_socket = sazumi_current
+      let sazumi_pairing = null
 
       sazumi_current.ev.on('creds.update', () => {
         if (sazumi_auth !== sazumi_session) return
@@ -170,13 +191,19 @@ export function createBot({ config: sazumi_config, store: sazumi_store, log: saz
         sazumi_last_event = Date.now()
         if (sazumi_update.qr) {
           sazumi_retry = 0
-          sazumi_qrcode.generate(sazumi_update.qr, { small: true }, (sazumi_image) => {
-            console.log(`Scan this QR code with the bot phone:\n${sazumi_image}`)
-          })
+          if (!sazumi_pairing && sazumi_pairing_count < sazumi_max_pairing) {
+            sazumi_pairing_count += 1
+            sazumi_pairing = showPairingCode(sazumi_current, sazumi_update.qr)
+          } else {
+            Promise.resolve(sazumi_pairing).then((sazumi_ready) => {
+              if (!sazumi_ready && sazumi_socket === sazumi_current) showQr(sazumi_update.qr)
+            })
+          }
         }
         if (sazumi_update.connection === 'open') {
           sazumi_online = true
           sazumi_retry = 0
+          sazumi_pairing_count = 0
           sazumi_log.info('WhatsApp connected')
         }
         if (sazumi_update.connection === 'close') {
