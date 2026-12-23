@@ -10,7 +10,7 @@ Pakai nomor WhatsApp khusus untuk bot, bukan nomor pribadi. Bot memakai koneksi 
 
 ## 1. Deploy server ke Northflank
 
-1. Simpan kode ini di repo GitHub, branch `main`. Selama alamat server belum diisi, APK tetap dibuat tetapi belum bisa mengunggah. Itu diselesaikan di langkah 4 dan 5.
+1. Simpan kode ini di repo GitHub, branch `main`. Alamat server bawaan ada di `.github/workflows/build.yml` dan bisa diganti lewat Variable di langkah 4.
 2. Di Northflank, buat **Combined service** dari repo tersebut.
 3. Pilih build **Dockerfile**, dengan build context `/server` dan lokasi Dockerfile `/server/Dockerfile`.
 4. Isi environment:

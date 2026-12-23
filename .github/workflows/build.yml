@@ -41,22 +41,16 @@ jobs:
     steps:
       - name: Check server address
         env:
-          SAZUMI_API_URL: ${{ vars.SAZUMI_API_URL }}
+          SAZUMI_API_URL: ${{ vars.SAZUMI_API_URL || 'https://p01--kittera--nnxrqvp45j6h.code.run' }}
         run: |
           case "$SAZUMI_API_URL" in
             https://?*) ;;
-            "")
-              echo "::warning::SAZUMI_API_URL is not set. This APK can't reach a server until it is set and built again."
-              echo "SAZUMI_API_URL=https://kittera.invalid" >> "$GITHUB_ENV"
-              ;;
             *)
               echo "::error::Set the GitHub Variable SAZUMI_API_URL to your HTTPS server address, then run this workflow again."
               exit 1
               ;;
           esac
-          if [ -n "$SAZUMI_API_URL" ]; then
-            echo "SAZUMI_API_URL=$SAZUMI_API_URL" >> "$GITHUB_ENV"
-          fi
+          echo "SAZUMI_API_URL=$SAZUMI_API_URL" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@v7
 
@@ -110,9 +104,6 @@ jobs:
           sazumi_version=${sazumi_apk#kittera-v}
           sazumi_version=${sazumi_version%.apk}
           sazumi_notes="Download $sazumi_apk below and install it on Android 7.0 or newer."
-          if [ "$SAZUMI_API_URL" = "https://kittera.invalid" ]; then
-            sazumi_notes="Test build without a server address. Uploads don't work in this build."
-          fi
           gh release create "v$sazumi_version-build.$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" "$sazumi_apk" \
             --target "$GITHUB_SHA" \
             --title "Kittera $sazumi_version ($GITHUB_RUN_NUMBER)" \
