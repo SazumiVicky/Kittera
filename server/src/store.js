@@ -2,10 +2,13 @@ import { randomInt } from 'node:crypto'
 import { rm } from 'node:fs/promises'
 
 const sazumi_alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+const sazumi_code_length = 12
+
+export const sazumi_code_prefix = 'VIKI-GANTENG-'
 
 function createCode() {
-  let sazumi_code = 'KIT-'
-  for (let sazumi_index = 0; sazumi_index < 8; sazumi_index += 1) {
+  let sazumi_code = sazumi_code_prefix
+  for (let sazumi_index = 0; sazumi_index < sazumi_code_length; sazumi_index += 1) {
     sazumi_code += sazumi_alphabet[randomInt(sazumi_alphabet.length)]
   }
   return sazumi_code

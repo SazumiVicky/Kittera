@@ -11,11 +11,13 @@ import makeWASocket, {
 import pino from 'pino'
 import sazumi_qrcode from 'qrcode-terminal'
 import { buildMessage } from './media.js'
+import { sazumi_code_prefix } from './store.js'
 
 const sazumi_silent = pino({ level: 'silent' })
 const sazumi_max_delay = 60000
 const sazumi_stall_ms = 180000
 const sazumi_max_pairing = 5
+const sazumi_code_pattern = new RegExp(`\\b${sazumi_code_prefix}[A-Z0-9]+\\b`)
 
 function readText(sazumi_message) {
   const sazumi_content = sazumi_message.message?.ephemeralMessage?.message ?? sazumi_message.message
@@ -80,7 +82,7 @@ export function createBot({ config: sazumi_config, store: sazumi_store, log: saz
     if (!isPnUser(sazumi_chat) && !isLidUser(sazumi_chat)) return
     await markRead(sazumi_message)
 
-    const sazumi_match = readText(sazumi_message).toUpperCase().match(/\bKIT-[A-Z0-9]+\b/)
+    const sazumi_match = readText(sazumi_message).toUpperCase().match(sazumi_code_pattern)
     if (!sazumi_match || isBlocked(sazumi_chat)) return
 
     const sazumi_code = sazumi_match[0]
@@ -99,9 +101,10 @@ export function createBot({ config: sazumi_config, store: sazumi_store, log: saz
       return
     }
 
+    let sazumi_sent
     try {
       const sazumi_content = await buildMessage(sazumi_claim.path, sazumi_claim.type)
-      await reply(sazumi_message, sazumi_content)
+      sazumi_sent = await reply(sazumi_message, sazumi_content)
     } catch {
       sazumi_store.unclaim(sazumi_code)
       sazumi_log.warn('Media could not be sent')
@@ -110,6 +113,10 @@ export function createBot({ config: sazumi_config, store: sazumi_store, log: saz
     }
     await sazumi_store.remove(sazumi_code)
     sazumi_log.info('Media sent')
+    await replyText(
+      sazumi_sent ?? sazumi_message,
+      'Your media was sent successfully.\n\nNext step: forward it to your story. Hold the photo or video above, tap Forward, then choose My status.'
+    )
   }
 
   function scheduleReconnect(sazumi_delay) {

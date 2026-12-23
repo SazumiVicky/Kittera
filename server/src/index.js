@@ -103,7 +103,7 @@ sazumi_app.post(
       sazumi_saved = true
       return {
         code: sazumi_ticket.code,
-        wa_link: `https://wa.me/${sazumi_config.botNumber}?text=${sazumi_ticket.code}`,
+        wa_link: `https://wa.me/${sazumi_config.botNumber}?text=${encodeURIComponent(`${sazumi_ticket.code}\n\nSend this message without changing it.`)}`,
         expires_at: sazumi_ticket.expiresAt
       }
     } catch (sazumi_error) {
