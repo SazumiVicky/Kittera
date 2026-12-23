@@ -6,12 +6,9 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 <group android:scaleX="0.140625" android:scaleY="0.140625" android:translateX="18" android:translateY="18">
-    <path android:pathData="M294.7,74.1A186,186 0,0 1,432.9 313.5" android:strokeColor="#FFFFFFFF" android:strokeAlpha="1" android:strokeWidth="14" android:strokeLineCap="round" />
-    <path android:pathData="M394.2,380.5A186,186 0,0 1,117.8 380.5" android:strokeColor="#FFFFFFFF" android:strokeAlpha="1" android:strokeWidth="14" android:strokeLineCap="round" />
-    <path android:pathData="M79.1,313.5A186,186 0,0 1,217.3 74.1" android:strokeColor="#FFFFFFFF" android:strokeAlpha="1" android:strokeWidth="14" android:strokeLineCap="round" />
-    <group android:scaleX="1.12" android:scaleY="1.12" android:translateX="-30.7" android:translateY="-34">
-        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M168,168L222,200Q256,192 290,200L344,168L352,262C352,318 310,350 256,350C202,350 160,318 160,262ZM201,264A13,19 0,1 1,227 264A13,19 0,1 1,201 264ZM285,264A13,19 0,1 1,311 264A13,19 0,1 1,285 264ZM243,300H269L256,317Z" />
-        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="20" android:strokeLineJoin="round" android:pathData="M168,168L222,200Q256,192 290,200L344,168L352,262C352,318 310,350 256,350C202,350 160,318 160,262Z" />
-    </group>
+<group android:pivotX="256" android:pivotY="257" android:rotation="-32" android:scaleX="1.2" android:scaleY="1.2" android:translateX="96" android:translateY="109">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M126,122L206,170Q256,158 306,170L386,122L398,262C398,346 336,392 256,392C176,392 114,346 114,262ZM160,264A30,30 0,1 1,220 264A30,30 0,1 1,160 264ZM292,264A30,30 0,1 1,352 264A30,30 0,1 1,292 264ZM238,308H274L256,330Z" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="28" android:strokeLineJoin="round" android:pathData="M126,122L206,170Q256,158 306,170L386,122L398,262C398,346 336,392 256,392C176,392 114,346 114,262Z" />
+</group>
 </group>
 </vector>

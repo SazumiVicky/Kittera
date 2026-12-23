@@ -17,7 +17,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -60,7 +59,6 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -411,17 +409,15 @@ private fun LogoArrival() {
                 }
             }
     ) {
-        Image(
-            painter = painterResource(R.drawable.ic_logo),
-            contentDescription = null,
-            modifier = Modifier
+        CatIcon(
+            sazumi_cat = remember { nextCat() },
+            sazumi_modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
                     scaleX = sazumi_pop.value
                     scaleY = sazumi_pop.value
                     rotationZ = (1f - sazumi_pop.value) * -24f
                 }
-                .rim(RoundedCornerShape(27.dp))
         )
     }
 }
@@ -461,7 +457,16 @@ fun ReadyScreen(
                     .pane()
                     .padding(20.dp)
             ) {
-                CodeView(sazumi_ticket.sazumi_code, sazumi_expired)
+                Box(Modifier.fillMaxWidth()) {
+                    CodeView(sazumi_ticket.sazumi_code, sazumi_expired)
+                    CatIcon(
+                        sazumi_cat = remember { nextCat() },
+                        sazumi_modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .appear(4)
+                            .size(72.dp)
+                    )
+                }
                 TimeLine(sazumi_share)
                 Text(
                     text = if (sazumi_expired) "This code has expired" else "Expires in ${formatTime(sazumi_left)}",

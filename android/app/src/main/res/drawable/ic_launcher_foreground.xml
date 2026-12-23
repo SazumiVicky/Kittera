@@ -6,14 +6,18 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 <group android:scaleX="0.140625" android:scaleY="0.140625" android:translateX="18" android:translateY="18">
-    <path android:pathData="M294.7,74.1A186,186 0,0 1,432.9 313.5" android:strokeColor="#FFE3C2" android:strokeAlpha="0.65" android:strokeWidth="14" android:strokeLineCap="round" />
-    <path android:pathData="M394.2,380.5A186,186 0,0 1,117.8 380.5" android:strokeColor="#FFE3C2" android:strokeAlpha="0.65" android:strokeWidth="14" android:strokeLineCap="round" />
-    <path android:pathData="M79.1,313.5A186,186 0,0 1,217.3 74.1" android:strokeColor="#FFE3C2" android:strokeAlpha="0.65" android:strokeWidth="14" android:strokeLineCap="round" />
-    <group android:scaleX="1.12" android:scaleY="1.12" android:translateX="-30.7" android:translateY="-34">
-        <path android:pathData="M168,168L222,200Q256,192 290,200L344,168L352,262C352,318 310,350 256,350C202,350 160,318 160,262Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="256" android:startY="158" android:endX="256" android:endY="360" android:startColor="#FFFFE3C2" android:endColor="#FFFFC48F" /></aapt:attr></path>
-        <path android:pathData="M168,168L222,200Q256,192 290,200L344,168L352,262C352,318 310,350 256,350C202,350 160,318 160,262Z" android:strokeWidth="20" android:strokeLineJoin="round"><aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="256" android:startY="158" android:endX="256" android:endY="360" android:startColor="#FFFFE3C2" android:endColor="#FFFFC48F" /></aapt:attr></path>
-        <path android:fillColor="#1F2942" android:pathData="M201,264A13,19 0,1 1,227 264A13,19 0,1 1,201 264ZM285,264A13,19 0,1 1,311 264A13,19 0,1 1,285 264Z" />
-        <path android:fillColor="#1F2942" android:strokeColor="#1F2942" android:strokeWidth="6" android:strokeLineJoin="round" android:pathData="M247,303H265L256,313Z" />
-    </group>
+<group android:pivotX="256" android:pivotY="257" android:rotation="-32" android:scaleX="1.2" android:scaleY="1.2" android:translateX="96" android:translateY="109">
+    <path android:pathData="M126,122L206,170Q256,158 306,170L386,122L398,262C398,346 336,392 256,392C176,392 114,346 114,262Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="256" android:startY="100" android:endX="256" android:endY="420" android:startColor="#FFFFFFFF" android:endColor="#FFE3E6F7" /></aapt:attr></path>
+    <path android:pathData="M126,122L206,170Q256,158 306,170L386,122L398,262C398,346 336,392 256,392C176,392 114,346 114,262Z" android:strokeWidth="28" android:strokeLineJoin="round"><aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="256" android:startY="100" android:endX="256" android:endY="420" android:startColor="#FFFFFFFF" android:endColor="#FFE3E6F7" /></aapt:attr></path>
+    <path android:fillColor="#F7B2AE" android:pathData="M140,146L182,172L136,196Z" android:strokeColor="#F7B2AE" android:strokeWidth="12" android:strokeLineJoin="round" />
+    <path android:fillColor="#F7B2AE" android:pathData="M372,146L330,172L376,196Z" android:strokeColor="#F7B2AE" android:strokeWidth="12" android:strokeLineJoin="round" />
+    <path android:fillColor="#4FA8E8" android:pathData="M157,264A33,33 0,1 1,223 264A33,33 0,1 1,157 264Z" />
+    <path android:fillColor="#17181D" android:pathData="M171,264A19,19 0,1 1,209 264A19,19 0,1 1,171 264Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M170,251A9,9 0,1 1,188 251A9,9 0,1 1,170 251Z" />
+    <path android:fillColor="#F5AE3D" android:pathData="M289,264A33,33 0,1 1,355 264A33,33 0,1 1,289 264Z" />
+    <path android:fillColor="#17181D" android:pathData="M303,264A19,19 0,1 1,341 264A19,19 0,1 1,303 264Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M302,251A9,9 0,1 1,320 251A9,9 0,1 1,302 251Z" />
+    <path android:fillColor="#F08C8C" android:pathData="M244,312H268L256,325Z" android:strokeColor="#F08C8C" android:strokeWidth="8" android:strokeLineJoin="round" />
+</group>
 </group>
 </vector>

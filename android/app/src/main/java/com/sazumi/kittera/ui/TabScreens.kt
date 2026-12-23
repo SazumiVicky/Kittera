@@ -11,7 +11,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -46,7 +45,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -242,13 +243,11 @@ private fun EmptyHistory() {
             .fillMaxWidth()
             .padding(top = 96.dp)
     ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_cat),
-            contentDescription = null,
-            tint = sazumi_line,
-            modifier = Modifier
+        CatIcon(
+            sazumi_cat = remember { nextCat() },
+            sazumi_modifier = Modifier
                 .appear(0)
-                .size(88.dp)
+                .size(104.dp)
         )
         Text(
             text = "Photos and videos you upload will show up here.",
@@ -406,23 +405,27 @@ private fun openLink(sazumi_context: Context, sazumi_intent: Intent, sazumi_labe
 @Composable
 private fun AboutHeader(sazumi_modifier: Modifier) {
     val sazumi_pop = remember { Animatable(0.6f) }
-    LaunchedEffect(Unit) { sazumi_pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 240f)) }
+    var sazumi_cat by remember { mutableStateOf(nextCat()) }
+    LaunchedEffect(sazumi_cat) {
+        sazumi_pop.snapTo(0.6f)
+        sazumi_pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 240f))
+    }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = sazumi_modifier.padding(vertical = 16.dp)
     ) {
-        Image(
-            painter = painterResource(R.drawable.ic_logo),
-            contentDescription = null,
-            modifier = Modifier
+        CatIcon(
+            sazumi_cat = sazumi_cat,
+            sazumi_modifier = Modifier
                 .size(112.dp)
                 .graphicsLayer {
                     scaleX = sazumi_pop.value
                     scaleY = sazumi_pop.value
                     rotationZ = (sazumi_pop.value - 1f) * 30f
                 }
-                .rim(RoundedCornerShape(25.dp))
+                .clip(sazumi_icon_shape)
+                .clickable(onClickLabel = "Show another cat") { sazumi_cat = nextCat() }
         )
         Text(
             text = "Kittera",
