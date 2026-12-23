@@ -80,7 +80,7 @@ class KitteraStorage(private val sazumi_context: Context) {
     suspend fun saveThumbnail(sazumi_id: Long, sazumi_uri: Uri): String {
         val sazumi_request = ImageRequest.Builder(sazumi_context)
             .data(sazumi_uri)
-            .size(256)
+            .size(640)
             .allowHardware(false)
             .build()
         val sazumi_result = SingletonImageLoader.get(sazumi_context).execute(sazumi_request) as? SuccessResult
@@ -90,7 +90,7 @@ class KitteraStorage(private val sazumi_context: Context) {
             try {
                 sazumi_thumbnails.mkdirs()
                 sazumi_file.outputStream().use {
-                    sazumi_result.image.toBitmap().compress(Bitmap.CompressFormat.JPEG, 80, it)
+                    sazumi_result.image.toBitmap().compress(Bitmap.CompressFormat.JPEG, 85, it)
                 }
                 sazumi_file.absolutePath
             } catch (sazumi_error: IOException) {

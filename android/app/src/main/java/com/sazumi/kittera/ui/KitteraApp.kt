@@ -10,10 +10,13 @@ import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
@@ -34,6 +37,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,6 +46,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -100,7 +106,12 @@ fun KitteraApp(sazumi_model: KitteraViewModel) {
         ) {
             AnimatedContent(
                 targetState = sazumi_screen,
-                transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(150)) },
+                transitionSpec = {
+                    val sazumi_side = if (targetState.ordinal > initialState.ordinal) 1 else -1
+                    (slideInHorizontally(tween(450, easing = sazumi_ease)) { sazumi_side * it / 8 } +
+                        fadeIn(tween(280))) togetherWith
+                        (slideOutHorizontally(tween(300)) { -sazumi_side * it / 12 } + fadeOut(tween(160)))
+                },
                 label = "screen"
             ) { sazumi_target ->
                 when (sazumi_target) {
@@ -153,8 +164,8 @@ fun KitteraApp(sazumi_model: KitteraViewModel) {
         AnimatedVisibility(
             visible = Tab.entries.any { it.sazumi_screen == sazumi_screen },
             modifier = Modifier.align(Alignment.BottomCenter),
-            enter = slideInVertically(tween(200)) { it },
-            exit = slideOutVertically(tween(200)) { it }
+            enter = slideInVertically(tween(450, easing = sazumi_ease)) { it },
+            exit = slideOutVertically(tween(280)) { it }
         ) {
             GlassBar(sazumi_screen, sazumi_backdrop, sazumi_model::show)
         }
@@ -173,7 +184,7 @@ fun KitteraApp(sazumi_model: KitteraViewModel) {
                 color = sazumi_text
             )
             PrimaryButton("Continue", sazumi_on_click = sazumi_model::acceptNotice)
-            SecondaryButton("Not now", sazumi_model::closeNotice)
+            SecondaryButton("Not now", sazumi_on_click = sazumi_model::closeNotice)
         }
     }
 }
@@ -198,15 +209,26 @@ private fun GlassBar(
             Modifier
                 .widthIn(max = 480.dp)
                 .fillMaxWidth()
+                .slidingThumb(
+                    sazumi_index = Tab.entries.indexOfFirst { it.sazumi_screen == sazumi_current }.coerceAtLeast(0),
+                    sazumi_count = Tab.entries.size,
+                    sazumi_color = Color.White.copy(alpha = 0.08f),
+                    sazumi_radius = 28.dp
+                )
                 .selectableGroup()
         ) {
             Tab.entries.forEach { sazumi_tab ->
                 val sazumi_selected = sazumi_tab.sazumi_screen == sazumi_current
-                val sazumi_color = if (sazumi_selected) sazumi_ginger else sazumi_text
+                val sazumi_color by animateColorAsState(
+                    targetValue = if (sazumi_selected) sazumi_ginger else sazumi_text,
+                    animationSpec = tween(250),
+                    label = "tab"
+                )
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 56.dp)
+                        .clip(RoundedCornerShape(28.dp))
                         .selectable(
                             selected = sazumi_selected,
                             role = Role.Tab,

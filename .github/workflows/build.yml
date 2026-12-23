@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, app]
   workflow_dispatch:
 
 permissions:
@@ -64,11 +64,13 @@ jobs:
           gradle-version: 9.9.4
           cache-provider: basic
 
-      - name: Download Roboto
+      - name: Download fonts
         run: |
           mkdir -p android/app/src/main/res/font
-          curl -fsSL --retry 3 -o android/app/src/main/res/font/roboto.ttf \
-            "https://raw.githubusercontent.com/google/fonts/main/ofl/roboto/Roboto%5Bwdth%2Cwght%5D.ttf"
+          curl -fsSL --retry 3 -o android/app/src/main/res/font/bricolage.ttf \
+            "https://raw.githubusercontent.com/google/fonts/main/ofl/bricolagegrotesque/BricolageGrotesque%5Bopsz%2Cwdth%2Cwght%5D.ttf"
+          curl -fsSL --retry 3 -o android/app/src/main/res/font/instrument_sans.ttf \
+            "https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentsans/InstrumentSans%5Bwdth%2Cwght%5D.ttf"
 
       - name: Build APK
         working-directory: android

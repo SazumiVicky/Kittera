@@ -1,15 +1,18 @@
 package com.sazumi.kittera.ui
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -23,11 +26,12 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -42,28 +46,74 @@ import java.util.Locale
 val sazumi_bar_space = 96.dp
 
 @Composable
-fun ScreenColumn(
+fun AdaptivePane(
+    sazumi_top: @Composable () -> Unit,
+    sazumi_hero: @Composable (Modifier) -> Unit,
+    sazumi_fraction: Float? = 0.42f,
     sazumi_bottom: Dp = 0.dp,
-    sazumi_centered: Boolean = false,
-    sazumi_content: @Composable ColumnScope.() -> Unit
+    sazumi_body: @Composable ColumnScope.() -> Unit
 ) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .windowInsetsPadding(WindowInsets.safeDrawing)
-            .padding(bottom = sazumi_bottom),
-        contentAlignment = Alignment.TopCenter
-    ) {
-        Column(
-            modifier = Modifier
-                .widthIn(max = 560.dp)
-                .fillMaxWidth()
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
-            horizontalAlignment = if (sazumi_centered) Alignment.CenterHorizontally else Alignment.Start,
-            content = sazumi_content
-        )
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth > maxHeight && maxWidth >= 600.dp) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(32.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .widthIn(max = 1200.dp)
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(start = 24.dp, top = 16.dp, end = 24.dp, bottom = 16.dp + sazumi_bottom)
+            ) {
+                sazumi_hero(
+                    if (sazumi_fraction == null) {
+                        Modifier.weight(1f)
+                    } else {
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                    }
+                )
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    sazumi_top()
+                    sazumi_body()
+                }
+            }
+        } else {
+            val sazumi_height = (maxHeight * (sazumi_fraction ?: 0f)).coerceIn(180.dp, 560.dp)
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(start = 20.dp, top = 12.dp, end = 20.dp, bottom = 24.dp + sazumi_bottom)
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                    modifier = Modifier
+                        .widthIn(max = 600.dp)
+                        .fillMaxWidth()
+                ) {
+                    sazumi_top()
+                    sazumi_hero(
+                        if (sazumi_fraction == null) {
+                            Modifier.fillMaxWidth()
+                        } else {
+                            Modifier
+                                .fillMaxWidth()
+                                .height(sazumi_height)
+                        }
+                    )
+                    sazumi_body()
+                }
+            }
+        }
     }
 }
 
@@ -71,36 +121,46 @@ fun ScreenColumn(
 fun PrimaryButton(
     sazumi_label: String,
     sazumi_enabled: Boolean = true,
+    sazumi_modifier: Modifier = Modifier,
     sazumi_on_click: () -> Unit
 ) {
-    Button(
-        onClick = sazumi_on_click,
-        enabled = sazumi_enabled,
-        shape = RoundedCornerShape(16.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = sazumi_ginger,
-            contentColor = sazumi_ink,
-            disabledContainerColor = sazumi_raised,
-            disabledContentColor = sazumi_muted
-        ),
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-    ) {
-        Text(sazumi_label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
-    }
+    FilledButton(sazumi_label, sazumi_enabled, sazumi_text, sazumi_ink, sazumi_modifier, sazumi_on_click)
 }
 
 @Composable
-fun SecondaryButton(sazumi_label: String, sazumi_on_click: () -> Unit) {
-    OutlinedButton(
+fun SecondaryButton(
+    sazumi_label: String,
+    sazumi_modifier: Modifier = Modifier,
+    sazumi_on_click: () -> Unit
+) {
+    FilledButton(sazumi_label, true, sazumi_line, sazumi_text, sazumi_modifier, sazumi_on_click)
+}
+
+@Composable
+private fun FilledButton(
+    sazumi_label: String,
+    sazumi_enabled: Boolean,
+    sazumi_container: Color,
+    sazumi_content: Color,
+    sazumi_modifier: Modifier,
+    sazumi_on_click: () -> Unit
+) {
+    val sazumi_source = remember { MutableInteractionSource() }
+    Button(
         onClick = sazumi_on_click,
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, sazumi_line),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = sazumi_text),
-        modifier = Modifier
+        enabled = sazumi_enabled,
+        shape = RoundedCornerShape(30.dp),
+        interactionSource = sazumi_source,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = sazumi_container,
+            contentColor = sazumi_content,
+            disabledContainerColor = sazumi_raised,
+            disabledContentColor = sazumi_muted
+        ),
+        modifier = sazumi_modifier
+            .pressScale(sazumi_source)
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
+            .heightIn(min = 60.dp)
     ) {
         Text(sazumi_label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
@@ -120,17 +180,24 @@ fun ScreenTitle(sazumi_title: String) {
 fun BackRow(sazumi_title: String, sazumi_on_back: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
-        IconButton(onClick = sazumi_on_back, modifier = Modifier.size(48.dp)) {
+        IconButton(
+            onClick = sazumi_on_back,
+            modifier = Modifier
+                .offset(x = (-12).dp)
+                .size(48.dp)
+        ) {
             Icon(painterResource(R.drawable.ic_back), contentDescription = "Back", tint = sazumi_text)
         }
         Text(
             text = sazumi_title,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleLarge,
             color = sazumi_text,
-            modifier = Modifier.semantics { heading() }
+            modifier = Modifier
+                .offset(x = (-12).dp)
+                .semantics { heading() }
         )
     }
 }
@@ -140,7 +207,7 @@ fun MessageText(sazumi_message: String?) {
     if (sazumi_message == null) return
     Text(
         text = sazumi_message,
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.bodyLarge,
         color = sazumi_ginger,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
     )

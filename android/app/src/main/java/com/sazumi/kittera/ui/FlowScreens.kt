@@ -1,48 +1,71 @@
 package com.sazumi.kittera.ui
 
 import android.net.Uri
+import android.os.Build
+import android.view.LayoutInflater
 import androidx.annotation.OptIn
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -59,8 +82,14 @@ import com.sazumi.kittera.UploadPhase
 import com.sazumi.kittera.media.MediaInfo
 import com.sazumi.kittera.media.MediaKind
 import com.sazumi.kittera.media.sazumi_max_status_seconds
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+private val sazumi_media_shape = RoundedCornerShape(28.dp)
+
+private fun Modifier.softBlur(sazumi_radius: Dp): Modifier =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) blur(sazumi_radius) else this
 
 @Composable
 fun PreviewScreen(
@@ -69,84 +98,49 @@ fun PreviewScreen(
     sazumi_on_upload: () -> Unit
 ) {
     val sazumi_media = sazumi_state.sazumi_media ?: return
-    BoxWithConstraints(
-        Modifier
-            .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.safeDrawing)
+    AdaptivePane(
+        sazumi_fraction = 0.54f,
+        sazumi_top = { BackRow("Preview", sazumi_on_back) },
+        sazumi_hero = { MediaView(sazumi_media, sazumi_state.sazumi_notice, it.appear(0)) }
     ) {
-        if (maxWidth > maxHeight && maxWidth >= 560.dp) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(24.dp),
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp)
-            ) {
-                MediaView(
-                    sazumi_media,
-                    sazumi_state.sazumi_notice,
-                    Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                )
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .widthIn(max = 480.dp)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    BackRow("Preview", sazumi_on_back)
-                    MediaDetails(sazumi_media, sazumi_state.sazumi_limit, sazumi_on_upload)
-                }
-            }
-        } else {
-            val sazumi_details_height = maxHeight * 0.5f
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxSize()
-            ) {
-                Box(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
-                    BackRow("Preview", sazumi_on_back)
-                }
-                MediaView(
-                    sazumi_media,
-                    sazumi_state.sazumi_notice,
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                )
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                    modifier = Modifier
-                        .widthIn(max = 560.dp)
-                        .heightIn(max = sazumi_details_height)
-                        .verticalScroll(rememberScrollState())
-                        .padding(24.dp)
-                ) {
-                    MediaDetails(sazumi_media, sazumi_state.sazumi_limit, sazumi_on_upload)
-                }
-            }
-        }
+        MediaDetails(sazumi_media, sazumi_state.sazumi_limit, sazumi_on_upload)
     }
 }
 
 @Composable
 private fun MediaView(sazumi_media: MediaInfo, sazumi_paused: Boolean, sazumi_modifier: Modifier) {
-    if (sazumi_media.sazumi_kind == MediaKind.Video) {
-        VideoPlayer(sazumi_media.sazumi_uri, sazumi_paused, sazumi_modifier)
-    } else {
-        AsyncImage(
-            model = sazumi_media.sazumi_uri,
-            contentDescription = "Chosen photo",
-            contentScale = ContentScale.Fit,
-            modifier = sazumi_modifier
-        )
+    Box(
+        sazumi_modifier
+            .clip(sazumi_media_shape)
+            .background(sazumi_raised)
+    ) {
+        if (sazumi_media.sazumi_kind == MediaKind.Video) {
+            VideoPlayer(sazumi_media.sazumi_uri, sazumi_paused)
+        } else {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                AsyncImage(
+                    model = sazumi_media.sazumi_uri,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .alpha(0.5f)
+                        .blur(48.dp)
+                )
+            }
+            AsyncImage(
+                model = sazumi_media.sazumi_uri,
+                contentDescription = "Chosen photo",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
     }
 }
 
 @OptIn(UnstableApi::class)
 @Composable
-private fun VideoPlayer(sazumi_uri: Uri, sazumi_paused: Boolean, sazumi_modifier: Modifier) {
+private fun VideoPlayer(sazumi_uri: Uri, sazumi_paused: Boolean) {
     val sazumi_context = LocalContext.current
     val sazumi_player = remember(sazumi_uri) {
         ExoPlayer.Builder(sazumi_context).build().apply {
@@ -164,14 +158,14 @@ private fun VideoPlayer(sazumi_uri: Uri, sazumi_paused: Boolean, sazumi_modifier
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { sazumi_player.pause() }
     AndroidView(
         factory = {
-            PlayerView(it).apply {
+            (LayoutInflater.from(it).inflate(R.layout.player_view, null) as PlayerView).apply {
                 setShowNextButton(false)
                 setShowPreviousButton(false)
             }
         },
         update = { it.player = sazumi_player },
         onRelease = { it.player = null },
-        modifier = sazumi_modifier
+        modifier = Modifier.fillMaxSize()
     )
 }
 
@@ -180,15 +174,20 @@ private fun MediaDetails(sazumi_media: MediaInfo, sazumi_limit: Long?, sazumi_on
     val sazumi_video = sazumi_media.sazumi_kind == MediaKind.Video
     val sazumi_too_large = sazumi_limit != null && sazumi_media.isTooLarge(sazumi_limit)
 
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .appear(1)
+    ) {
         Detail("Size", formatSize(sazumi_media.sazumi_size), Modifier.weight(1f))
         Detail(
             "Resolution",
             "${sazumi_media.sazumi_width} × ${sazumi_media.sazumi_height}",
-            Modifier.weight(1f)
+            Modifier.weight(1.5f)
         )
         if (sazumi_video) {
-            Detail("Length", formatTime(sazumi_media.sazumi_duration_ms / 1000), Modifier.weight(1f))
+            Detail("Length", formatTime(sazumi_media.sazumi_duration_ms / 1000), Modifier.weight(0.7f))
         }
     }
     Text(
@@ -197,8 +196,9 @@ private fun MediaDetails(sazumi_media: MediaInfo, sazumi_limit: Long?, sazumi_on
             sazumi_video -> "This video will be converted to MP4 on your phone at its original resolution."
             else -> "This photo will be converted to JPEG on your phone at its original resolution."
         },
-        style = MaterialTheme.typography.bodyMedium,
-        color = sazumi_muted
+        style = MaterialTheme.typography.bodyLarge,
+        color = sazumi_muted,
+        modifier = Modifier.appear(2)
     )
     if (sazumi_media.isTooLong()) {
         MessageText("This video is longer than $sazumi_max_status_seconds seconds. WhatsApp may cut it when you post it.")
@@ -206,13 +206,18 @@ private fun MediaDetails(sazumi_media: MediaInfo, sazumi_limit: Long?, sazumi_on
     if (sazumi_too_large && sazumi_limit != null) {
         MessageText("This file is over the ${sazumi_limit / (1024 * 1024)} MB limit. Trim it or choose another one.")
     }
-    PrimaryButton("Upload in HD", sazumi_enabled = !sazumi_too_large, sazumi_on_click = sazumi_on_upload)
+    PrimaryButton(
+        sazumi_label = "Upload in HD",
+        sazumi_enabled = !sazumi_too_large,
+        sazumi_modifier = Modifier.appear(3),
+        sazumi_on_click = sazumi_on_upload
+    )
 }
 
 @Composable
 private fun Detail(sazumi_name: String, sazumi_value: String, sazumi_modifier: Modifier) {
     Column(sazumi_modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(sazumi_name, style = MaterialTheme.typography.labelMedium, color = sazumi_muted)
+        Text(sazumi_name, style = MaterialTheme.typography.bodyMedium, color = sazumi_muted)
         Text(sazumi_value, style = MaterialTheme.typography.titleMedium, color = sazumi_text)
     }
 }
@@ -223,112 +228,165 @@ fun UploadScreen(
     sazumi_on_cancel: () -> Unit,
     sazumi_on_retry: () -> Unit
 ) {
+    val sazumi_media = sazumi_state.sazumi_media ?: return
     val sazumi_phase = sazumi_state.sazumi_phase
-    ScreenColumn(sazumi_centered = true) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .padding(top = 32.dp)
-                .fillMaxWidth()
-                .height(280.dp)
-        ) {
-            if (sazumi_phase == UploadPhase.Done) {
-                CatArrival()
-            } else {
-                AsyncImage(
-                    model = sazumi_state.sazumi_media?.sazumi_uri,
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize()
-                )
+    var sazumi_held by remember { mutableFloatStateOf(0f) }
+    val sazumi_target = when (sazumi_phase) {
+        UploadPhase.Checking -> 0f
+        UploadPhase.Converting -> sazumi_state.sazumi_progress * 0.5f
+        UploadPhase.Uploading ->
+            if (sazumi_media.sazumi_direct) sazumi_state.sazumi_progress else 0.5f + sazumi_state.sazumi_progress * 0.5f
+        UploadPhase.Done -> 1f
+        UploadPhase.Failed -> sazumi_held
+    }
+    SideEffect { sazumi_held = sazumi_target }
+    val sazumi_progress = animateFloatAsState(sazumi_target, tween(500, easing = sazumi_ease), label = "progress")
+
+    AdaptivePane(
+        sazumi_fraction = 0.5f,
+        sazumi_top = {},
+        sazumi_hero = { sazumi_modifier ->
+            Box(sazumi_modifier.appear(0), contentAlignment = Alignment.Center) {
+                RevealMedia(sazumi_media) { sazumi_progress.value }
+                if (sazumi_phase == UploadPhase.Done) CatArrival()
             }
         }
-
-        Text(
-            text = when (sazumi_phase) {
+    ) {
+        Row(
+            verticalAlignment = Alignment.Bottom,
+            modifier = Modifier
+                .appear(1)
+                .clearAndSetSemantics {
+                    progressBarRangeInfo = ProgressBarRangeInfo(sazumi_target, 0f..1f)
+                }
+        ) {
+            Text(
+                "${(sazumi_progress.value * 100).roundToInt()}",
+                style = MaterialTheme.typography.displayLarge,
+                color = sazumi_text,
+                modifier = Modifier.alignByBaseline()
+            )
+            Text(
+                "%",
+                style = MaterialTheme.typography.displaySmall,
+                color = sazumi_muted,
+                modifier = Modifier.alignByBaseline()
+            )
+        }
+        AnimatedContent(
+            targetState = when (sazumi_phase) {
                 UploadPhase.Checking -> "Checking the bot"
                 UploadPhase.Converting -> "Converting on your phone"
-                UploadPhase.Uploading ->
-                    if (sazumi_state.sazumi_progress >= 1f) "Finishing" else "Uploading"
+                UploadPhase.Uploading -> if (sazumi_state.sazumi_progress >= 1f) "Finishing" else "Uploading"
                 UploadPhase.Done -> "Upload complete"
                 UploadPhase.Failed -> "Upload stopped"
             },
-            style = MaterialTheme.typography.headlineMedium,
-            color = sazumi_text,
-            textAlign = TextAlign.Center
-        )
-
+            transitionSpec = {
+                (slideInVertically(tween(350, easing = sazumi_ease)) { it / 2 } + fadeIn(tween(250))) togetherWith
+                    (slideOutVertically(tween(250)) { -it / 2 } + fadeOut(tween(150)))
+            },
+            label = "phase"
+        ) { sazumi_title ->
+            Text(sazumi_title, style = MaterialTheme.typography.titleLarge, color = sazumi_text)
+        }
         when (sazumi_phase) {
             UploadPhase.Done -> Unit
 
             UploadPhase.Failed -> {
                 MessageText(sazumi_state.sazumi_message)
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    PrimaryButton("Try again", sazumi_on_click = sazumi_on_retry)
-                    SecondaryButton("Back to preview", sazumi_on_cancel)
-                }
+                PrimaryButton("Try again", sazumi_modifier = Modifier.appear(0), sazumi_on_click = sazumi_on_retry)
+                SecondaryButton("Back to preview", Modifier.appear(1), sazumi_on_cancel)
             }
 
-            else -> {
-                ProgressLine(sazumi_phase, sazumi_state.sazumi_progress)
-                SecondaryButton("Cancel", sazumi_on_cancel)
-            }
+            else -> SecondaryButton("Cancel", Modifier.appear(2), sazumi_on_cancel)
         }
     }
 }
 
 @Composable
-private fun ProgressLine(sazumi_phase: UploadPhase, sazumi_progress: Float) {
-    val sazumi_known = sazumi_phase != UploadPhase.Checking && sazumi_progress > 0f && sazumi_progress < 1f
-    val sazumi_line_modifier = Modifier
-        .fillMaxWidth()
-        .height(8.dp)
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        if (sazumi_known) {
-            LinearProgressIndicator(
-                progress = { sazumi_progress },
-                modifier = sazumi_line_modifier,
-                color = sazumi_ginger,
-                trackColor = sazumi_raised
+private fun RevealMedia(sazumi_media: MediaInfo, sazumi_progress: () -> Float) {
+    val sazumi_pulse = rememberInfiniteTransition(label = "edge").animateFloat(
+        initialValue = 0.45f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+        label = "edge"
+    )
+    val sazumi_ratio = (sazumi_media.sazumi_width.coerceAtLeast(1).toFloat() /
+        sazumi_media.sazumi_height.coerceAtLeast(1)).coerceIn(0.4f, 2.5f)
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .aspectRatio(sazumi_ratio, matchHeightConstraintsFirst = sazumi_ratio < maxWidth / maxHeight)
+                .clip(sazumi_media_shape)
+                .background(sazumi_raised)
+        ) {
+            AsyncImage(
+                model = sazumi_media.sazumi_uri,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .alpha(0.35f)
+                    .softBlur(20.dp)
             )
-        } else {
-            LinearProgressIndicator(
-                modifier = sazumi_line_modifier,
-                color = sazumi_ginger,
-                trackColor = sazumi_raised
+            AsyncImage(
+                model = sazumi_media.sazumi_uri,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .drawWithContent {
+                        val sazumi_shown = sazumi_progress()
+                        val sazumi_edge = size.height * (1f - sazumi_shown)
+                        clipRect(top = sazumi_edge) { this@drawWithContent.drawContent() }
+                        if (sazumi_shown < 0.995f) {
+                            val sazumi_thickness = 2.dp.toPx()
+                            drawRect(
+                                color = sazumi_ginger,
+                                topLeft = Offset(0f, sazumi_edge - sazumi_thickness),
+                                size = Size(size.width, sazumi_thickness),
+                                alpha = sazumi_pulse.value
+                            )
+                        }
+                    }
             )
         }
-        Text(
-            text = if (sazumi_known) "${(sazumi_progress * 100).toInt()}%" else "Please wait",
-            style = MaterialTheme.typography.bodyLarge,
-            color = sazumi_muted
-        )
     }
 }
 
 @Composable
 private fun CatArrival() {
-    val sazumi_scale = remember { Animatable(0.8f) }
-    val sazumi_alpha = remember { Animatable(0f) }
+    val sazumi_scale = remember { Animatable(0.3f) }
+    val sazumi_ring = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        launch { sazumi_alpha.animateTo(1f, tween(150)) }
-        sazumi_scale.animateTo(1f, tween(250))
+        launch { sazumi_ring.animateTo(1f, tween(800, easing = sazumi_ease)) }
+        sazumi_scale.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 380f))
     }
-    Icon(
-        painter = painterResource(R.drawable.ic_cat),
-        contentDescription = null,
-        tint = sazumi_ginger,
+    Box(
+        contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(120.dp)
+            .size(112.dp)
+            .drawBehind {
+                drawCircle(
+                    color = sazumi_ginger,
+                    radius = size.minDimension / 2 * (1f + sazumi_ring.value * 0.7f),
+                    alpha = 1f - sazumi_ring.value,
+                    style = Stroke(3.dp.toPx())
+                )
+            }
             .graphicsLayer {
                 scaleX = sazumi_scale.value
                 scaleY = sazumi_scale.value
-                alpha = sazumi_alpha.value
             }
-    )
+            .background(sazumi_ginger, CircleShape)
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_cat),
+            contentDescription = null,
+            tint = sazumi_ink,
+            modifier = Modifier.size(56.dp)
+        )
+    }
 }
 
 @Composable
@@ -340,6 +398,9 @@ fun ReadyScreen(
 ) {
     val sazumi_ticket = sazumi_state.sazumi_ticket ?: return
     var sazumi_now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val sazumi_total = remember(sazumi_ticket) {
+        (sazumi_ticket.sazumi_expires_at - System.currentTimeMillis()).coerceAtLeast(1L)
+    }
     LaunchedEffect(sazumi_ticket) {
         while (true) {
             sazumi_now = System.currentTimeMillis()
@@ -348,53 +409,103 @@ fun ReadyScreen(
     }
     val sazumi_left = (sazumi_ticket.sazumi_expires_at - sazumi_now + 999) / 1000
     val sazumi_expired = sazumi_left <= 0
+    val sazumi_share = ((sazumi_ticket.sazumi_expires_at - sazumi_now).toFloat() / sazumi_total).coerceIn(0f, 1f)
 
-    ScreenColumn {
-        BackRow("Ready", sazumi_on_back)
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
-                .background(sazumi_raised)
-                .padding(24.dp)
-        ) {
-            Text(
-                text = sazumi_ticket.sazumi_code,
-                style = MaterialTheme.typography.headlineMedium,
-                color = if (sazumi_expired) sazumi_muted else sazumi_text,
-                textAlign = TextAlign.Center
-            )
-            Text(
-                text = if (sazumi_expired) "This code has expired" else "Expires in ${formatTime(sazumi_left)}",
-                style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"),
-                color = if (sazumi_expired) sazumi_ginger else sazumi_muted
-            )
+    AdaptivePane(
+        sazumi_fraction = null,
+        sazumi_top = { BackRow("Ready", sazumi_on_back) },
+        sazumi_hero = { sazumi_modifier ->
+            Column(sazumi_modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                CodeView(sazumi_ticket.sazumi_code, sazumi_expired)
+                TimeLine(sazumi_share)
+                Text(
+                    text = if (sazumi_expired) "This code has expired" else "Expires in ${formatTime(sazumi_left)}",
+                    style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"),
+                    color = if (sazumi_expired) sazumi_ginger else sazumi_muted
+                )
+            }
         }
-
+    ) {
         if (sazumi_expired) {
             PrimaryButton("Upload again", sazumi_on_click = sazumi_on_retry)
         } else {
-            PrimaryButton("Get it on WhatsApp") { sazumi_on_open(sazumi_ticket.sazumi_wa_link) }
+            PrimaryButton("Get it on WhatsApp", sazumi_modifier = Modifier.appear(8)) {
+                sazumi_on_open(sazumi_ticket.sazumi_wa_link)
+            }
         }
         MessageText(sazumi_state.sazumi_message)
-
-        Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            Step(1, "Send the code", "WhatsApp opens with the code already typed.")
-            Step(2, "Forward the reply", "Hold the photo or video the bot sends, then tap forward.")
+        Column(
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+            modifier = Modifier.padding(top = 8.dp)
+        ) {
+            Step(1, "Send the code", "WhatsApp opens with the message already typed.")
+            Step(2, "Forward the reply", "Hold the photo or video the bot sends, then tap Forward.")
             Step(3, "Choose My status", "Pick My status and send it.")
         }
     }
 }
 
 @Composable
+private fun CodeView(sazumi_code: String, sazumi_expired: Boolean) {
+    Column(Modifier.clearAndSetSemantics { contentDescription = "Code $sazumi_code" }) {
+        val sazumi_prefix = sazumi_code.substringBeforeLast('-', "")
+        if (sazumi_prefix.isNotEmpty()) {
+            Text(
+                sazumi_prefix,
+                style = MaterialTheme.typography.titleMedium,
+                color = sazumi_muted,
+                modifier = Modifier.appear(0)
+            )
+        }
+        sazumi_code.substringAfterLast('-').chunked(4).forEachIndexed { sazumi_row, sazumi_group ->
+            Row {
+                sazumi_group.forEachIndexed { sazumi_column, sazumi_letter ->
+                    Text(
+                        "$sazumi_letter",
+                        style = MaterialTheme.typography.displayMedium,
+                        color = if (sazumi_expired) sazumi_line else sazumi_text,
+                        modifier = Modifier.appear(1 + sazumi_row * 2 + sazumi_column)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TimeLine(sazumi_share: Float) {
+    val sazumi_shown = animateFloatAsState(sazumi_share, tween(500), label = "time")
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(4.dp)
+            .drawBehind {
+                val sazumi_corner = CornerRadius(size.height / 2)
+                drawRoundRect(sazumi_line, cornerRadius = sazumi_corner)
+                drawRoundRect(
+                    sazumi_ginger,
+                    size = Size(size.width * sazumi_shown.value, size.height),
+                    cornerRadius = sazumi_corner
+                )
+            }
+    )
+}
+
+@Composable
 private fun Step(sazumi_number: Int, sazumi_title: String, sazumi_detail: String) {
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text("$sazumi_number", style = MaterialTheme.typography.titleMedium, color = sazumi_ginger)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.appear(8 + sazumi_number)
+    ) {
+        Text(
+            "$sazumi_number",
+            style = MaterialTheme.typography.titleLarge,
+            color = sazumi_muted,
+            modifier = Modifier.widthIn(min = 20.dp)
+        )
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(sazumi_title, style = MaterialTheme.typography.titleMedium, color = sazumi_text)
-            Text(sazumi_detail, style = MaterialTheme.typography.bodyMedium, color = sazumi_muted)
+            Text(sazumi_detail, style = MaterialTheme.typography.bodyLarge, color = sazumi_muted)
         }
     }
 }

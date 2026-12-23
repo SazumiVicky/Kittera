@@ -69,7 +69,7 @@ Jika Secrets belum lengkap, hasil build adalah APK debug.
 
 ## 5. Push
 
-Push ke branch `main`, atau buka **Actions > Build > Run workflow**. Untuk menaikkan versi, ubah `sazumi_version` di `android/gradle.properties`.
+Push ke branch `main`, atau ke branch `app` jika hanya aplikasinya yang berubah supaya server tidak ikut di-deploy ulang. Bisa juga buka **Actions > Build > Run workflow**. Untuk menaikkan versi, ubah `sazumi_version` di `android/gradle.properties`.
 
 ## 6. Unduh APK
 
