@@ -54,11 +54,23 @@ export function createBot({ config: sazumi_config, store: sazumi_store, log: saz
     return sazumi_record.count
   }
 
-  async function reply(sazumi_chat, sazumi_text) {
+  function reply(sazumi_message, sazumi_content) {
+    return sazumi_socket.sendMessage(sazumi_message.key.remoteJid, sazumi_content, { quoted: sazumi_message })
+  }
+
+  async function replyText(sazumi_message, sazumi_text) {
     try {
-      await sazumi_socket.sendMessage(sazumi_chat, { text: sazumi_text })
+      await reply(sazumi_message, { text: sazumi_text })
     } catch {
       sazumi_log.warn('Reply could not be sent')
+    }
+  }
+
+  async function markRead(sazumi_message) {
+    try {
+      await sazumi_socket.readMessages([sazumi_message.key])
+    } catch {
+      sazumi_log.warn('Message could not be marked as read')
     }
   }
 
@@ -66,6 +78,7 @@ export function createBot({ config: sazumi_config, store: sazumi_store, log: saz
     const sazumi_chat = sazumi_message.key?.remoteJid
     if (!sazumi_chat || sazumi_message.key.fromMe) return
     if (!isPnUser(sazumi_chat) && !isLidUser(sazumi_chat)) return
+    await markRead(sazumi_message)
 
     const sazumi_match = readText(sazumi_message).toUpperCase().match(/\bKIT-[A-Z0-9]+\b/)
     if (!sazumi_match || isBlocked(sazumi_chat)) return
@@ -77,8 +90,8 @@ export function createBot({ config: sazumi_config, store: sazumi_store, log: saz
     if (sazumi_claim.status === 'invalid') {
       if (!sazumi_live) return
       const sazumi_count = addWrongAttempt(sazumi_chat)
-      await reply(
-        sazumi_chat,
+      await replyText(
+        sazumi_message,
         sazumi_count >= sazumi_config.maxWrongCodes
           ? 'Too many wrong codes. Try again in 10 minutes.'
           : 'This code is wrong or has expired. Upload again in Kittera to get a new one.'
@@ -88,11 +101,11 @@ export function createBot({ config: sazumi_config, store: sazumi_store, log: saz
 
     try {
       const sazumi_content = await buildMessage(sazumi_claim.path, sazumi_claim.type)
-      await sazumi_socket.sendMessage(sazumi_chat, sazumi_content)
+      await reply(sazumi_message, sazumi_content)
     } catch {
       sazumi_store.unclaim(sazumi_code)
       sazumi_log.warn('Media could not be sent')
-      await reply(sazumi_chat, 'Sending failed. Please send the code again.')
+      await replyText(sazumi_message, 'Sending failed. Please send the code again.')
       return
     }
     await sazumi_store.remove(sazumi_code)
