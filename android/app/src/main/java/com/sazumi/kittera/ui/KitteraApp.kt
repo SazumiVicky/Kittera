@@ -19,7 +19,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -59,7 +58,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.sazumi.kittera.KitteraViewModel
 import com.sazumi.kittera.R
 import com.sazumi.kittera.Screen
-import com.sazumi.kittera.media.MediaKind
 import kotlinx.coroutines.delay
 
 private enum class Tab(val sazumi_screen: Screen, val sazumi_label: String, @param:DrawableRes val sazumi_icon: Int) {
@@ -73,13 +71,10 @@ fun KitteraApp(sazumi_model: KitteraViewModel) {
     val sazumi_state by sazumi_model.sazumi_state.collectAsStateWithLifecycle()
     val sazumi_context = LocalContext.current
     val sazumi_owner = LocalLifecycleOwner.current
-    val sazumi_backdrop = rememberGlassBackdrop()
     val sazumi_picker = rememberLauncherForActivityResult(PickVisualMedia()) { sazumi_uri ->
         if (sazumi_uri != null) sazumi_model.openMedia(sazumi_uri)
     }
     val sazumi_screen = sazumi_state.sazumi_screen
-    val sazumi_video_open = sazumi_screen == Screen.Preview &&
-        sazumi_state.sazumi_media?.sazumi_kind == MediaKind.Video
 
     LaunchedEffect(sazumi_screen, sazumi_owner) {
         if (sazumi_screen != Screen.Home) return@LaunchedEffect
@@ -93,17 +88,9 @@ fun KitteraApp(sazumi_model: KitteraViewModel) {
 
     BackHandler(enabled = sazumi_screen != Screen.Home) { sazumi_model.goBack() }
 
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(sazumi_ink)
-    ) {
-        Box(
-            Modifier
-                .fillMaxSize()
-                .then(if (sazumi_video_open) Modifier else Modifier.glassSource(sazumi_backdrop))
-                .background(sazumi_ink)
-        ) {
+    Box(Modifier.fillMaxSize()) {
+        Aurora()
+        Box(Modifier.fillMaxSize()) {
             AnimatedContent(
                 targetState = sazumi_screen,
                 transitionSpec = {
@@ -167,13 +154,11 @@ fun KitteraApp(sazumi_model: KitteraViewModel) {
             enter = slideInVertically(tween(450, easing = sazumi_ease)) { it },
             exit = slideOutVertically(tween(280)) { it }
         ) {
-            GlassBar(sazumi_screen, sazumi_backdrop, sazumi_model::show)
+            GlassBar(sazumi_screen, sazumi_model::show)
         }
 
         GlassSheet(
             sazumi_visible = sazumi_state.sazumi_notice,
-            sazumi_backdrop = sazumi_backdrop,
-            sazumi_blurred = !sazumi_video_open,
             sazumi_on_close = sazumi_model::closeNotice
         ) {
             ScreenTitle("Before you upload")
@@ -192,13 +177,12 @@ fun KitteraApp(sazumi_model: KitteraViewModel) {
 @Composable
 private fun GlassBar(
     sazumi_current: Screen,
-    sazumi_backdrop: GlassBackdrop,
     sazumi_on_select: (Screen) -> Unit
 ) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .glass(sazumi_backdrop, sazumi_blurred = true)
+            .glass()
             .windowInsetsPadding(
                 WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
             )
@@ -212,7 +196,7 @@ private fun GlassBar(
                 .slidingThumb(
                     sazumi_index = Tab.entries.indexOfFirst { it.sazumi_screen == sazumi_current }.coerceAtLeast(0),
                     sazumi_count = Tab.entries.size,
-                    sazumi_color = Color.White.copy(alpha = 0.08f),
+                    sazumi_color = Color.White.copy(alpha = 0.12f),
                     sazumi_radius = 28.dp
                 )
                 .selectableGroup()

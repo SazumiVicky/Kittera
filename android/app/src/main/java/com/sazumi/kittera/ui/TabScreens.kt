@@ -3,6 +3,7 @@ package com.sazumi.kittera.ui
 import android.text.format.DateUtils
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -110,6 +111,7 @@ private fun WhatsAppSwitch(
         modifier = sazumi_modifier
             .fillMaxWidth()
             .background(sazumi_raised, RoundedCornerShape(28.dp))
+            .rim(RoundedCornerShape(28.dp))
             .padding(4.dp)
             .slidingThumb(sazumi_current.ordinal, WhatsAppChoice.entries.size, sazumi_line, 24.dp)
             .selectableGroup()
@@ -245,6 +247,7 @@ private fun HistoryTile(
                 .aspectRatio(0.8f)
                 .clip(RoundedCornerShape(24.dp))
                 .background(sazumi_raised)
+                .rim(RoundedCornerShape(24.dp))
         ) {
             AsyncImage(
                 model = File(sazumi_item.sazumi_thumbnail),
@@ -297,10 +300,9 @@ fun AboutScreen() {
         sazumi_top = {},
         sazumi_hero = { sazumi_modifier ->
             Column(sazumi_modifier, verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_cat),
+                Image(
+                    painter = painterResource(R.drawable.ic_logo),
                     contentDescription = null,
-                    tint = sazumi_ginger,
                     modifier = Modifier
                         .appear(0)
                         .padding(top = 12.dp)
@@ -332,6 +334,7 @@ fun AboutScreen() {
                 .appear(3)
                 .fillMaxWidth()
                 .background(sazumi_raised, RoundedCornerShape(28.dp))
+                .rim(RoundedCornerShape(28.dp))
                 .padding(20.dp)
         ) {
             Text("Privacy", style = MaterialTheme.typography.titleLarge, color = sazumi_text)

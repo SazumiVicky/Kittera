@@ -14,11 +14,11 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.sazumi.kittera.R
 
-val sazumi_ink = Color(0xFF0E0E10)
-val sazumi_raised = Color(0xFF19191C)
-val sazumi_line = Color(0xFF2C2C31)
+val sazumi_ink = Color(0xFF08080B)
+val sazumi_raised = Color(0x14FFFFFF)
+val sazumi_line = Color(0x24FFFFFF)
 val sazumi_text = Color(0xFFF5F1EA)
-val sazumi_muted = Color(0xFFA39E96)
+val sazumi_muted = Color(0xFFBDB8C2)
 val sazumi_ginger = Color(0xFFFF9F45)
 
 private fun variable(sazumi_file: Int, sazumi_weight: FontWeight) = Font(

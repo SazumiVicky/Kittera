@@ -113,6 +113,7 @@ private fun MediaView(sazumi_media: MediaInfo, sazumi_paused: Boolean, sazumi_mo
         sazumi_modifier
             .clip(sazumi_media_shape)
             .background(sazumi_raised)
+            .rim(sazumi_media_shape)
     ) {
         if (sazumi_media.sazumi_kind == MediaKind.Video) {
             VideoPlayer(sazumi_media.sazumi_uri, sazumi_paused)
@@ -319,6 +320,7 @@ private fun RevealMedia(sazumi_media: MediaInfo, sazumi_progress: () -> Float) {
                 .aspectRatio(sazumi_ratio, matchHeightConstraintsFirst = sazumi_ratio < maxWidth / maxHeight)
                 .clip(sazumi_media_shape)
                 .background(sazumi_raised)
+                .rim(sazumi_media_shape)
         ) {
             AsyncImage(
                 model = sazumi_media.sazumi_uri,

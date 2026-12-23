@@ -53,6 +53,7 @@ fun HeroScene(sazumi_modifier: Modifier) {
     Box(
         sazumi_modifier
             .clip(RoundedCornerShape(28.dp))
+            .rim(RoundedCornerShape(28.dp))
             .clearAndSetSemantics { contentDescription = "Comparison of a compressed and an original photo" }
             .pointerInput(Unit) {
                 detectHorizontalDragGestures { sazumi_change, _ ->

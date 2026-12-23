@@ -1,10 +1,5 @@
 package com.sazumi.kittera.ui
 
-import android.graphics.ColorMatrix
-import android.graphics.ColorMatrixColorFilter
-import android.graphics.RenderEffect as AndroidRenderEffect
-import android.graphics.Shader
-import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -15,7 +10,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -49,119 +43,68 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RenderEffect
-import androidx.compose.ui.graphics.asComposeRenderEffect
-import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.layer.GraphicsLayer
-import androidx.compose.ui.graphics.layer.drawLayer
-import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
-private val sazumi_glass_shape = RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp)
-private val sazumi_glass_tint = Color(red = 24, green = 24, blue = 26, alpha = 184)
-private val sazumi_glass_solid = Color(red = 24, green = 24, blue = 26, alpha = 240)
-private val sazumi_glass_edge = Brush.verticalGradient(
-    0f to Color.White.copy(alpha = 0.34f),
-    0.16f to Color.White.copy(alpha = 0.15f),
-    0.85f to Color.White.copy(alpha = 0f)
-)
-
-class GlassBackdrop(val sazumi_layer: GraphicsLayer) {
-    var sazumi_origin by mutableStateOf(Offset.Zero)
-}
+private val sazumi_glass_radius = 34.dp
+private val sazumi_glass_shape = RoundedCornerShape(topStart = sazumi_glass_radius, topEnd = sazumi_glass_radius)
 
 @Composable
-fun rememberGlassBackdrop(): GlassBackdrop {
-    val sazumi_layer = rememberGraphicsLayer()
-    return remember(sazumi_layer) { GlassBackdrop(sazumi_layer) }
-}
-
-fun Modifier.glassSource(sazumi_backdrop: GlassBackdrop): Modifier {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return this
-    return this
-        .onGloballyPositioned { sazumi_backdrop.sazumi_origin = it.positionInWindow() }
-        .drawWithContent {
-            sazumi_backdrop.sazumi_layer.record { this@drawWithContent.drawContent() }
-            drawLayer(sazumi_backdrop.sazumi_layer)
-        }
-}
-
-@Composable
-private fun rememberGlassEffect(): RenderEffect? {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
-    val sazumi_radius = with(LocalDensity.current) { 28.dp.toPx() }
-    return remember(sazumi_radius) {
-        val sazumi_matrix = ColorMatrix().apply { setSaturation(1.7f) }
-        AndroidRenderEffect.createBlurEffect(
-            sazumi_radius,
-            sazumi_radius,
-            AndroidRenderEffect.createColorFilterEffect(ColorMatrixColorFilter(sazumi_matrix)),
-            Shader.TileMode.CLAMP
-        ).asComposeRenderEffect()
-    }
-}
-
-@Composable
-fun Modifier.glass(sazumi_backdrop: GlassBackdrop, sazumi_blurred: Boolean): Modifier {
-    val sazumi_effect = rememberGlassEffect()
-    val sazumi_layer = rememberGraphicsLayer()
+fun Modifier.glass(): Modifier {
     var sazumi_origin by remember { mutableStateOf(Offset.Zero) }
-    val sazumi_surface = if (sazumi_effect != null && sazumi_blurred) {
-        Modifier
-            .onGloballyPositioned { sazumi_origin = it.positionInWindow() }
-            .clip(sazumi_glass_shape)
-            .drawBehind {
-                val sazumi_shift = sazumi_backdrop.sazumi_origin - sazumi_origin
-                sazumi_layer.renderEffect = sazumi_effect
-                sazumi_layer.record {
-                    drawRect(sazumi_ink)
-                    translate(sazumi_shift.x, sazumi_shift.y) { drawLayer(sazumi_backdrop.sazumi_layer) }
+    var sazumi_window by remember { mutableStateOf(Size.Zero) }
+    return this
+        .onGloballyPositioned {
+            sazumi_origin = it.positionInRoot()
+            sazumi_window = it.findRootCoordinates().size.toSize()
+        }
+        .clip(sazumi_glass_shape)
+        .drawWithCache {
+            val sazumi_glows = auroraGlows(sazumi_window)
+            val sazumi_line_width = 1.25.dp.toPx()
+            val sazumi_radius = sazumi_glass_radius.toPx()
+            val sazumi_edge = Brush.verticalGradient(
+                0f to Color.White.copy(alpha = 0.55f),
+                0.4f to Color.White.copy(alpha = 0.32f),
+                1f to Color.White.copy(alpha = 0.06f),
+                startY = 0f,
+                endY = sazumi_radius * 2
+            )
+            onDrawBehind {
+                drawRect(sazumi_ink)
+                translate(-sazumi_origin.x, -sazumi_origin.y) {
+                    sazumi_glows.forEach { drawRect(it, size = sazumi_window) }
                 }
-                drawLayer(sazumi_layer)
-                drawRect(sazumi_glass_tint)
-                drawGlow()
+                drawRect(Color.White.copy(alpha = 0.05f))
+                drawRoundRect(
+                    brush = sazumi_edge,
+                    topLeft = Offset(sazumi_line_width / 2, sazumi_line_width / 2),
+                    size = Size(size.width - sazumi_line_width, size.height + sazumi_radius),
+                    cornerRadius = CornerRadius(sazumi_radius - sazumi_line_width / 2),
+                    style = Stroke(sazumi_line_width)
+                )
             }
-    } else {
-        Modifier
-            .clip(sazumi_glass_shape)
-            .drawBehind {
-                drawRect(sazumi_glass_solid)
-                drawGlow()
-            }
-    }
-    return this.then(sazumi_surface).border(1.dp, sazumi_glass_edge, sazumi_glass_shape)
-}
-
-private fun DrawScope.drawGlow() {
-    val sazumi_height = 12.dp.toPx()
-    drawRect(
-        brush = Brush.verticalGradient(
-            colors = listOf(Color.White.copy(alpha = 0.22f), Color.Transparent),
-            startY = 0f,
-            endY = sazumi_height
-        ),
-        size = Size(size.width, sazumi_height)
-    )
+        }
 }
 
 @Composable
 fun BoxScope.GlassSheet(
     sazumi_visible: Boolean,
-    sazumi_backdrop: GlassBackdrop,
-    sazumi_blurred: Boolean,
     sazumi_on_close: () -> Unit,
     sazumi_content: @Composable ColumnScope.() -> Unit
 ) {
@@ -203,7 +146,7 @@ fun BoxScope.GlassSheet(
                 .widthIn(max = 640.dp)
                 .fillMaxWidth()
                 .offset { IntOffset(0, sazumi_drag.value.roundToInt()) }
-                .glass(sazumi_backdrop, sazumi_blurred)
+                .glass()
                 .draggable(
                     orientation = Orientation.Vertical,
                     state = rememberDraggableState { sazumi_distance ->

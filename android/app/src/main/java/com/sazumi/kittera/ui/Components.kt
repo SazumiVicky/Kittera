@@ -133,7 +133,7 @@ fun SecondaryButton(
     sazumi_modifier: Modifier = Modifier,
     sazumi_on_click: () -> Unit
 ) {
-    FilledButton(sazumi_label, true, sazumi_line, sazumi_text, sazumi_modifier, sazumi_on_click)
+    FilledButton(sazumi_label, true, sazumi_line, sazumi_text, sazumi_modifier, sazumi_on_click, sazumi_rimmed = true)
 }
 
 @Composable
@@ -143,13 +143,15 @@ private fun FilledButton(
     sazumi_container: Color,
     sazumi_content: Color,
     sazumi_modifier: Modifier,
-    sazumi_on_click: () -> Unit
+    sazumi_on_click: () -> Unit,
+    sazumi_rimmed: Boolean = false
 ) {
+    val sazumi_shape = RoundedCornerShape(30.dp)
     val sazumi_source = remember { MutableInteractionSource() }
     Button(
         onClick = sazumi_on_click,
         enabled = sazumi_enabled,
-        shape = RoundedCornerShape(30.dp),
+        shape = sazumi_shape,
         interactionSource = sazumi_source,
         colors = ButtonDefaults.buttonColors(
             containerColor = sazumi_container,
@@ -161,6 +163,7 @@ private fun FilledButton(
             .pressScale(sazumi_source)
             .fillMaxWidth()
             .heightIn(min = 60.dp)
+            .then(if (sazumi_rimmed) Modifier.rim(sazumi_shape) else Modifier)
     ) {
         Text(sazumi_label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
