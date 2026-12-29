@@ -41,7 +41,7 @@ jobs:
     steps:
       - name: Check server address
         env:
-          SAZUMI_API_URL: ${{ vars.SAZUMI_API_URL || 'https://p01--kittera--nnxrqvp45j6h.code.run' }}
+          SAZUMI_API_URL: ${{ vars.SAZUMI_API_URL || 'https://p01--kittera--l6n4dk684v8g.code.run' }}
         run: |
           case "$SAZUMI_API_URL" in
             https://?*) ;;
